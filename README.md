@@ -16,7 +16,14 @@
 </div>
 
 ---
+<div align="center">
 
+![jclaw Logo](https://oscimg.oschina.net/oscnet/up-d261f4a3e930808ee9f00f47406df133214.jpg)
+
+</div>
+
+---
+[English](README_EN.md)
 ### ✨ 特性一览
 
 - **🤖 多模型支持** — 接入 OpenAI、Anthropic、智谱 GLM、Gemini、阿里云、Ollama 等主流 LLM 提供商
@@ -373,6 +380,3 @@ curl -X POST http://localhost:18790/api/channels/qq/webhook \
 
 [Apache License 2.0](https://opensource.org/licenses/apache-2.0). No asterisks.
 
----
-![jclaw Logo](https://oscimg.oschina.net//AiCreationDetail/up-e4720d46e12f6baeb9c47e085b05411c.jpg)
----

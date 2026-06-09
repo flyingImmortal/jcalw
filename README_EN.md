@@ -16,23 +16,22 @@
 </div>
 
 ---
+<div align="center">
 
+![jclaw Logo](docs/.img/jclaw.jpg)
+
+</div>
+
+---
 ### ✨ 特性一览
 
-- **🤖 多模型支持** — 接入 OpenRouter、OpenAI、Anthropic、智谱 GLM、Gemini、阿里云、Groq、Ollama 等主流 LLM 提供商
-- **💬 多通道消息** — 同时连接 微信、企业微信、飞书、钉钉、QQ、MaixCam 、Telegram、Discord、WhatsApp等平台
+- **🤖 多模型支持** — 接入 OpenAI、Anthropic、智谱 GLM、Gemini、阿里云、Ollama 等主流 LLM 提供商
+- **💬 多通道消息** — 同时连接 微信、企业微信、飞书、钉钉、QQ、Telegram、Discord、WhatsApp等平台
 - **🤝 多 Agent 框架版本** — 3 种框架（springAI, AgentScope, 自定义），详见[GitHub分支](https://github.com/seifly/jclaw)
 - **🤝 多 Agent 协同** — 7 种协同模式（辩论/团队/角色扮演/共识/层级/工作流/动态路由），内置工作流引擎
-- **🧬 自我进化** — 3 种 Prompt 自动优化策略（文本梯度/OPRO/自我反思）+ 记忆进化 + 反馈收集
 - **🔌 MCP 协议** — 完整的 MCP 客户端，支持 SSE、Stdio、Streamable HTTP 三种传输方式
-- **🛠️ 丰富的内置工具** — 文件读写、Shell 执行、网络搜索、网页抓取、定时任务、子代理、Token 统计等 15 个工具
 - **🧩 技能插件系统** — 通过 Markdown 定义技能，支持语义搜索匹配、从 GitHub 安装，Agent 可自主创建和改进技能
 - **⏰ 定时任务引擎** — 支持 Cron 表达式、固定间隔和单次定时
-- **🧠 记忆与上下文** — 长期记忆存储、会话摘要、分段式上下文构建
-- **💓 心跳服务** — 定期自主思考，让 Agent 保持"活跃"
-- **🎤 语音转写** — 集成阿里云 DashScope Paraformer，支持语音消息自动转文字
-- **🔒 安全沙箱** — 工作空间限制 + 命令黑名单 + Web 安全中间件，生产级安全防护
-- **🌐 Agent 社交网络** — 支持接入 ClawdChat.ai，与其他 Agent 通信协作
 - **🖥️ Web 控制台** — 内置 Web UI，16 个 REST API，可视化管理 Agent 状态、会话、模型、技能等
 
 ---
@@ -44,7 +43,7 @@ jclaw 的核心设计理念之一是**零配置文件操作**。所有配置均�
 | 配置类型 | 支持的页面操作 |
 |----------|----------------|
 | **LLM 模型配置** | ✅ 通过页面添加 API Key、选择模型、运行时热切换 |
-| **通道配置** | ✅ 通过页面配置 Telegram/Discord/飞书/钉钉等平台凭证 |
+| **通道配置** | ✅ 通过页面配置微信、飞书、钉钉、QQ等平台凭证 |
 | **Agent 人格配置** | ✅ 通过页面编辑 AGENTS.md、SOUL.md、USER.md、IDENTITY.md |
 | **技能管理** | ✅ 通过页面查看、创建、编辑、删除技能 |
 | **定时任务** | ✅ 通过页面创建、编辑、删除 Cron 任务 |
@@ -83,8 +82,6 @@ jclaw 提供三种不同技术栈的实现版本，当前仓库为 ✋ 全手工
 > - 🔧 **稳定性风险**：本软件处于早期开发阶段，API 可能随时变更，不保证向后兼容性
 > - 📢 **免责声明**：作者和贡献者不对因使用本软件而产生的任何直接或间接损失承担责任
 
----
-![jclaw Logo](docs/.img/jclaw.jpg)
 ---
 ### 📦 项目架构
 
@@ -131,7 +128,7 @@ src/main/java/cn/seifly/jclaw/
 #### 1. 构建项目
 
 ```bash
-git clone https://github.com/seifly/jcalw.git
+git clone https://github.com/seifly/jclaw.git
 git clone https://gitee.com/sablog/jclaw.git
 cd jclaw
 mvn clean package -DskipTests
