@@ -339,17 +339,24 @@ curl -X POST http://localhost:18790/api/channels/qq/webhook \
 
 ### 🛣️ 技术栈
 
-| 组件 | 技术                        |
-|------|---------------------------|
-| 语言 | Java 17                   |
-| 构建 | Maven3                    |
-| HTTP 客户端 | OkHttp 4.12               |
-| JSON 处理 | Jackson 2.17              |
-| 日志 | SLF4J + Logback           |
-| 命令行 | JLine 3.25                |
-| 定时任务 | cron-utils 9.2            |
-| 环境变量 | dotenv-java 3.0           |
-| 测试 | JUnit 5.10 + Mockito 5.10 |
+| 组件 | 技术 |
+|------|------|
+| 核心框架 | Spring Boot 3.2.5 |
+| 语言 | Java 17 |
+| 构建工具 | Maven 3.x |
+| Web 服务器 | 内嵌 Tomcat |
+| HTTP 客户端 | OkHttp 4.12 + okhttp-sse |
+| JSON 处理 | Jackson (databind + jsr310) |
+| 日志 | SLF4J 2.0 + Logback 1.5 |
+| 命令行交互 | JLine 3.25 |
+| 定时任务 | Quartz + cron-utils 9.2 |
+| 数据校验 | Jakarta Bean Validation |
+| 环境变量 | dotenv-java 3.0 |
+| MCP 协议 | Stdio / SSE / Streamable HTTP |
+| 飞书 SDK | oapi-sdk 2.5.3 |
+| 微信 SDK | wechat-ilink-sdk 2.2.2 |
+| 二维码 | ZXing 3.5.3 |
+| 测试 | JUnit 5.10 + Mockito 5.10 + Spring Boot Test |
 
 ---
 
