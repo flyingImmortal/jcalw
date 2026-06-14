@@ -253,6 +253,109 @@ spring:
    - 使用 `SessionManager` 管理对话历史
    - 注意控制上下文长度，避免超出模型限制
 
+## Spring AI 功能调用时机
+
+Spring AI 功能采用 **启动初始化 + 请求驱动** 的模式，具体时机如下：
+
+### 1. 应用启动时（自动初始化）
+
+在 `JClawConfig` 的 `@PostConstruct` 阶段：
+
+```
+JClawConfig.init()
+  └─ initializeSpringAiModels()
+       └─ springAiProviderFactory.initializeFromConfig(config)
+            └─ SpringAiProviderFactory.registerModelsFromConfig()
+                 ├─ 遍历 config.getModels().getDefinitions()
+                 ├─ 解析 apiKey / apiBase
+                 └─ modelManager.registerModel(name, provider, key, base)
+                      └─ 创建 OpenAiChatModel 存入 chatModels ConcurrentHashMap
+```
+
+在创建 `LLMProvider` 时，**优先使用 `SpringAiProvider`**，不可用时才降级到 `HTTPProvider`：
+
+```
+JClawConfig.createProvider(config)
+  ├─ 优先: springAiProviderFactory.hasModel(defaultModel)?
+  │    └─ springAiProviderFactory.createDefaultProvider()
+  │         └─ new SpringAiProvider(modelManager, modelName, providerName)
+  └─ 降级: new HTTPProvider(apiKey, apiBase)
+```
+
+### 2. 用户发消息时（被动调用）
+
+所有用户消息最终都会经过 `SpringAiProvider.chat()` / `chatStream()` 来调用 LLM，有 4 条入口路径：
+
+#### 路径 A - REST API 调用
+
+```
+POST /api/chat  {message, sessionId}
+  └─ ChatController.chat()
+       └─ agentRuntime.processDirect(message, sessionId)
+            └─ messageRouter.route(message)
+                 └─ MessageRouter.routeUser()
+                      └─ comps.reActExecutor.execute(messages, sessionKey)
+                           └─ ReActExecutor.execute()
+                                └─ ReActExecutor.executeLoop()
+                                     └─ callLLM(messages)
+                                          └─ provider.chat(messages, toolDefs, model, options)
+                                               └─ SpringAiProvider.chat()
+                                                    └─ ChatClient.builder(chatModel).build()
+                                                         └─ spec.call().chatResponse()
+```
+
+#### 路径 B - SSE 流式调用
+
+```
+POST /api/chat/stream  {message, sessionId}
+  └─ ChatController.chatStream()
+       └─ agentRuntime.processDirectStream(message, images, sessionId, callback)
+            └─ MessageRouter (内联逻辑)
+                 └─ comps.reActExecutor.executeStream(messages, sessionKey, callback)
+                      └─ ReActExecutor.executeStream()
+                           └─ executeLoop()
+                                └─ callLLMStream(messages, callback)
+                                     └─ provider.chatStream(messages, toolDefs, model, options, callback)
+                                          └─ SpringAiProvider.chatStream()
+                                               └─ ChatClient...spec.stream().chatResponse()
+                                                    └─ Flux<ChatResponse> → callback.onChunk()
+```
+
+#### 路径 C - 消息通道（飞书 / Telegram / Discord / 微信 / CLI）
+
+```
+外部消息 → ChannelManager → MessageBus.publishInbound()
+  └─ AgentRuntime.run() 主循环
+       └─ bus.consumeInbound() → messageRouter.route(message)
+            └─ 同路径 A / B 后续流程 → SpringAiProvider.chat/chatStream()
+```
+
+#### 路径 D - 定时任务
+
+```
+CronService (Quartz Scheduler) → 触发 Job
+  └─ agentRuntime.processDirectWithChannel(content, sessionKey, channel, to)
+       └─ messageRouter.route(message)
+            └─ 同路径 A 后续流程 → SpringAiProvider.chat()
+```
+
+### 3. 组件角色说明
+
+| 类 | 注解 | 角色 |
+|----|------|------|
+| `SpringAiModelManager` | `@Component` | 管理 ChatModel 实例的注册和查找 |
+| `SpringAiProviderFactory` | `@Component` | 从 Config 初始化模型注册，创建 SpringAiProvider |
+| `SpringAiProvider` | 无注解（手动 new） | 实现 `LLMProvider` 接口，封装 Spring AI ChatClient，替代 HTTPProvider |
+| `ToolAdapter` | `@Component` | 将 jclaw 的 `Tool` 适配为 Spring AI 的 `ToolCallback` |
+| `SpringAiChatService` | `@Service` | 独立服务类，提供 chat()/chatStream()，**当前无调用者，属于备用** |
+
+### 4. 注意事项
+
+- **SpringAiProvider** 是实际在用的 Spring AI 封装层，通过 `LLMProvider` 接口集成到现有的 `AgentRuntime` / `ReActExecutor` 架构中
+- **ToolAdapter** 当前在 `SpringAiProvider` 中使用 `NoOpToolCallback` 空实现，实际工具执行仍通过 `ReActExecutor` 的 `toolRegistry`
+- **SpringAiChatService** 提供了完整的对话能力，但尚未被业务代码引用，预留给未来直接使用
+- 模型注册是**启动时一次性**的，从 Config 读取所有模型定义后创建对应的 `OpenAiChatModel`
+
 ## 参考资源
 
 - [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)
